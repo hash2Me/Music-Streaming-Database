@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpotifyDB — Music Streaming Database Management System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.435-5.308-1.76-8.792-.963-.335.077-.67-.133-.746-.468-.077-.334.132-.67.467-.746 3.808-.87 7.076-.496 9.72 1.115.295.18.387.562.208.855zm1.226-2.724c-.227.368-.71.482-1.078.256-2.69-1.653-6.79-2.133-9.972-1.168-.413.125-.85-.11-.975-.523-.125-.413.11-.85.523-.975 3.633-1.102 8.147-.568 11.246 1.332.368.226.482.71.256 1.078zm.106-2.833c-3.226-1.916-8.544-2.093-11.623-1.158-.495.15-1.02-.132-1.17-.627-.15-.494.133-1.02.627-1.17 3.538-1.073 9.404-.866 13.115 1.336.445.264.59.838.327 1.282-.264.444-.838.59-1.282.327z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>SpotifyDB</h2>
+          <span class="badge-sub">DBMS & Analytics</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-category">REPORTS & ANALYTICS</div>
+        <button class="nav-item active" data-tab="tab-dashboard">
+          <span class="icon">📊</span>
+          <span>Dashboard Overview</span>
+        </button>
+        <button class="nav-item" data-tab="tab-top-tracks">
+          <span class="icon">🏆</span>
+          <span>Top Tracks (Billboard)</span>
+        </button>
+        <button class="nav-item" data-tab="tab-artists">
+          <span class="icon">🎤</span>
+          <span>Artist Portfolio</span>
+        </button>
+        <button class="nav-item" data-tab="tab-genres">
+          <span class="icon">🎼</span>
+          <span>Genre Market Share</span>
+        </button>
+        <button class="nav-item" data-tab="tab-playlists">
+          <span class="icon">📋</span>
+          <span>Playlist Directory</span>
+        </button>
+        <button class="nav-item" data-tab="tab-history">
+          <span class="icon">🕒</span>
+          <span>Streaming Telemetry</span>
+        </button>
+
+        <div class="nav-category" style="margin-top: 24px;">DATA ENTRY (FORMS)</div>
+        <button class="nav-item highlight-btn" data-tab="tab-forms">
+          <span class="icon">➕</span>
+          <span>Database Insertion Forms</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status-card">
+          <div class="status-indicator online" id="dbIndicator"></div>
+          <div class="status-details">
+            <span class="status-label">SQL SERVER ENGINE</span>
+            <span class="status-value" id="dbStatusText">Checking connection...</span>
+          </div>
+        </div>
+        <div class="course-tag">SP25-BSE-044 · Usman Mubarak</div>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW -->
+    <main class="main-content">
+      
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="breadcrumbs">
+          <span id="currentViewTitle">Dashboard Overview</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="refreshBtn">
+            <span class="icon">🔄</span> Refresh Live Data
+          </button>
+          <button class="btn btn-primary" onclick="switchTab('tab-forms')">
+            <span class="icon">⚡</span> Quick Insert
+          </button>
+        </div>
+      </header>
+
+      <!-- ALERT CONTAINER -->
+      <div id="alertBox" class="alert-box hidden"></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="content-tab active">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <span class="badge-tag">RELATIONAL DATABASE SYSTEM</span>
+            <h1>Spotify-Style Streaming Platform DBMS</h1>
+            <p>Normalized to 3NF with 8 relational tables, referential cascade guards, and automated T-SQL triggers.</p>
+          </div>
+        </div>
+
+        <!-- METRIC CARDS -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">TOTAL TRACKS</span>
+              <span class="metric-icon">🎵</span>
+            </div>
+            <div class="metric-value" id="mTracks">--</div>
+            <div class="metric-sub">Catalog songs in library</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">ARTISTS</span>
+              <span class="metric-icon">🎤</span>
+            </div>
+            <div class="metric-value" id="mArtists">--</div>
+            <div class="metric-sub">Creators & bands registered</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">ALBUMS</span>
+              <span class="metric-icon">💿</span>
+            </div>
+            <div class="metric-value" id="mAlbums">--</div>
+            <div class="metric-sub">Studio releases & singles</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">REGISTERED USERS</span>
+              <span class="metric-icon">👤</span>
+            </div>
+            <div class="metric-value" id="mUsers">--</div>
+            <div class="metric-sub">Free, Premium & Student tiers</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">TOTAL STREAMS</span>
+              <span class="metric-icon">🔥</span>
+            </div>
+            <div class="metric-value" id="mPlays">--</div>
+            <div class="metric-sub">Cumulative qualifying streams</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">PLAYLISTS</span>
+              <span class="metric-icon">📋</span>
+            </div>
+            <div class="metric-value" id="mPlaylists">--</div>
+            <div class="metric-sub">User & system libraries</div>
+          </div>
+        </div>
+
+        <!-- QUICK SNAPSHOTS -->
+        <div class="dashboard-split">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>🔥 Top Trending Streams</h3>
+              <button class="link-btn" onclick="switchTab('tab-top-tracks')">View Full Report →</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="dashTopTracksTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Genre</th>
+                    <th>Plays</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="5" class="text-center">Loading live tracks...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>⚡ Live Streaming Activity (Trigger Audit)</h3>
+              <button class="link-btn" onclick="switchTab('tab-history')">View Full Log →</button>
+            </div>
+            <div class="stream-event-list" id="dashStreamList">
+              <div class="text-center py-4 text-muted">Loading telemetry logs...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TOP TRACKS REPORT -->
+      <section id="tab-top-tracks" class="content-tab">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>🏆 Top Streamed Tracks (Billboard 3NF Report)</h2>
+              <p class="subtitle">Multi-table inner join query linking <code>TRACKS</code>, <code>ALBUMS</code>, <code>ARTISTS</code>, and <code>GENRES</code> with window ranking.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openForm('form-track')">+ Add New Track</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="topTracksTable">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Track Title</th>
+                  <th>Artist</th>
+                  <th>Album</th>
+                  <th>Genre</th>
+                  <th>Duration</th>
+                  <th>Explicit</th>
+                  <th>Play Count</th>
+                </tr>
+              </thead>
+              <tbody id="topTracksBody">
+                <tr><td colspan="8" class="text-center">Loading report...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ARTISTS REPORT -->
+      <section id="tab-artists" class="content-tab">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>🎤 Artist Portfolio & Performance Analytics</h2>
+              <p class="subtitle">Aggregated group-by report summarizing catalog size, releases, and total audience reach per creator.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openForm('form-artist')">+ Add New Artist</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Artist</th>
+                  <th>Country</th>
+                  <th>Verified</th>
+                  <th>Monthly Listeners</th>
+                  <th>Albums</th>
+                  <th>Total Tracks</th>
+                  <th>Catalog Streams</th>
+                </tr>
+              </thead>
+              <tbody id="artistsBody">
+                <tr><td colspan="7" class="text-center">Loading report...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GENRES REPORT -->
+      <section id="tab-genres" class="content-tab">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>🎼 Genre Market Share & Taxonomy Breakdown</h2>
+              <p class="subtitle">3NF normalized genre entity distribution with track counts and cumulative streaming consumption.</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Genre</th>
+                  <th>Description</th>
+                  <th>Track Count</th>
+                  <th>Cumulative Streams</th>
+                  <th>Market Share</th>
+                </tr>
+              </thead>
+              <tbody id="genresBody">
+                <tr><td colspan="5" class="text-center">Loading report...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PLAYLISTS REPORT -->
+      <section id="tab-playlists" class="content-tab">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>📋 Playlist Directory & Sequence Explorer</h2>
+              <p class="subtitle">Normalized M:N junction relationship between <code>PLAYLISTS</code> and <code>TRACKS</code> via <code>PLAYLIST_TRACK</code>.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openForm('form-playlist')">+ Create Playlist</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Owner</th>
+                  <th>Type</th>
+                  <th>Track Count</th>
+                  <th>Total Duration</th>
+                  <th>Visibility</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="playlistsBody">
+                <tr><td colspan="7" class="text-center">Loading report...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Playlist Detail Modal / Inspector -->
+        <div id="playlistDetailPanel" class="panel hidden" style="margin-top: 24px;">
+          <div class="panel-header">
+            <div>
+              <h3 id="playlistDetailTitle">Playlist Track Sequence</h3>
+              <p class="subtitle" id="playlistDetailSub">Ordered sequence from PLAYLIST_TRACK table</p>
+            </div>
+            <button class="btn btn-secondary" onclick="document.getElementById('playlistDetailPanel').classList.add('hidden')">Close Inspector</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Track</th>
+                  <th>Artist</th>
+                  <th>Album</th>
+                  <th>Genre</th>
+                  <th>Duration</th>
+                  <th>Added On</th>
+                </tr>
+              </thead>
+              <tbody id="playlistTracksBody">
+                <tr><td colspan="7" class="text-center">Select a playlist above.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: STREAMING TELEMETRY (HISTORY) -->
+      <section id="tab-history" class="content-tab">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>🕒 Streaming Telemetry Audit Log</h2>
+              <p class="subtitle">Append-only listening records showing automated triggers updating <code>TRACKS.play_count</code> when stream &ge; 30s.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openForm('form-stream')">⚡ Simulate Live Stream</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th># Event</th>
+                  <th>User</th>
+                  <th>Tier</th>
+                  <th>Track</th>
+                  <th>Artist</th>
+                  <th>Played At</th>
+                  <th>Listened Duration</th>
+                  <th>Qualified Stream</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="8" class="text-center">Loading telemetry events...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: DATA ENTRY FORMS (CENTRALIZED) -->
+      <section id="tab-forms" class="content-tab">
+        <div class="forms-header">
+          <h2>➕ Database Insertion Forms</h2>
+          <p class="subtitle">Insert new records directly into SQL Server tables. Referential constraints and T-SQL triggers execute in real time.</p>
+        </div>
+
+        <!-- SUB TABS FOR FORMS -->
+        <div class="sub-nav">
+          <button class="sub-btn active" data-form="form-track">🎵 Add Track</button>
+          <button class="sub-btn" data-form="form-stream">⚡ Log Stream (Test Triggers)</button>
+          <button class="sub-btn" data-form="form-user">👤 Register User</button>
+          <button class="sub-btn" data-form="form-artist">🎤 Add Artist</button>
+          <button class="sub-btn" data-form="form-album">💿 Add Album</button>
+          <button class="sub-btn" data-form="form-playlist">📋 Create Playlist</button>
+          <button class="sub-btn" data-form="form-playlist-track">🔗 Add Track to Playlist</button>
+        </div>
+
+        <!-- FORM 1: ADD TRACK -->
+        <div id="form-track" class="form-container form-pane active">
+          <div class="form-card">
+            <h3>🎵 Insert Track into Catalog</h3>
+            <p class="form-desc">Fires <code>trg_update_album_track_count</code> to auto-sync the album's total track count.</p>
+            <form id="addTrackForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Track Title *</label>
+                  <input type="text" name="title" required placeholder="e.g. Starboy">
+                </div>
+                <div class="form-group">
+                  <label>Album (FK to ALBUMS) *</label>
+                  <select name="album_id" id="trackAlbumSelect" required>
+                    <option value="">Select Album...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Genre (FK to GENRES) *</label>
+                  <select name="genre_id" id="trackGenreSelect" required>
+                    <option value="">Select Genre...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Duration in Seconds * (CHECK &gt; 0)</label>
+                  <input type="number" name="duration_seconds" required min="1" placeholder="e.g. 230">
+                </div>
+                <div class="form-group">
+                  <label>Track Number on Album * (CHECK &gt; 0)</label>
+                  <input type="number" name="track_number" required min="1" placeholder="e.g. 4">
+                </div>
+                <div class="form-group">
+                  <label>Audio URL (Pointer Pattern)</label>
+                  <input type="url" name="audio_url" placeholder="https://cdn.example.com/audio.mp3">
+                </div>
+                <div class="form-group checkbox-group">
+                  <label>
+                    <input type="checkbox" name="explicit" value="1">
+                    Explicit Lyrics Advisory
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Insert Track into Database</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FORM 2: LOG PLAYBACK STREAM (TRIGGERS DEMO) -->
+        <div id="form-stream" class="form-container form-pane">
+          <div class="form-card">
+            <h3>⚡ Simulate Playback Event &amp; Test Triggers</h3>
+            <p class="form-desc">
+              <strong>Trigger 4:</strong> Rejects if duration &gt; track length. <br>
+              <strong>Trigger 1:</strong> Automatically increments <code>TRACKS.play_count</code> if &ge; 30s or completed!
+            </p>
+            <form id="addStreamForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>User (FK to USERS) *</label>
+                  <select name="user_id" id="streamUserSelect" required>
+                    <option value="">Select User...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Track (FK to TRACKS) *</label>
+                  <select name="track_id" id="streamTrackSelect" required>
+                    <option value="">Select Track...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Duration Listened in Seconds *</label>
+                  <input type="number" name="duration_listened_seconds" required min="0" placeholder="e.g. 45">
+                </div>
+                <div class="form-group checkbox-group">
+                  <label>
+                    <input type="checkbox" name="completed" value="1" checked>
+                    Track Played to Completion
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Log Stream Event (Fire Triggers)</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FORM 3: REGISTER USER -->
+        <div id="form-user" class="form-container form-pane">
+          <div class="form-card">
+            <h3>👤 Register New User</h3>
+            <p class="form-desc">Fires <code>trg_create_default_user_library</code> to automatically create a private "Liked Songs" playlist for the user.</p>
+            <form id="addUserForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Username (UNIQUE) *</label>
+                  <input type="text" name="username" required placeholder="e.g. hamza_listener">
+                </div>
+                <div class="form-group">
+                  <label>Email Address (UNIQUE) *</label>
+                  <input type="email" name="email" required placeholder="user@domain.com">
+                </div>
+                <div class="form-group">
+                  <label>Password *</label>
+                  <input type="password" name="password" required value="SecurePass123!">
+                </div>
+                <div class="form-group">
+                  <label>Subscription Tier (CHECK) *</label>
+                  <select name="subscription_tier" required>
+                    <option value="Free">Free</option>
+                    <option value="Premium" selected>Premium</option>
+                    <option value="Student">Student</option>
+                    <option value="Family">Family</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Country Code (ISO CHAR 3) *</label>
+                  <input type="text" name="country" required maxlength="3" value="PAK" placeholder="PAK">
+                </div>
+                <div class="form-group">
+                  <label>Date of Birth (CHECK &le; Today) *</label>
+                  <input type="date" name="date_of_birth" required value="2002-04-12">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Register User (Auto-Creates Library)</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FORM 4: ADD ARTIST -->
+        <div id="form-artist" class="form-container form-pane">
+          <div class="form-card">
+            <h3>🎤 Add Musical Artist / Band</h3>
+            <form id="addArtistForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Artist / Band Name (UNIQUE) *</label>
+                  <input type="text" name="name" required placeholder="e.g. Junoon">
+                </div>
+                <div class="form-group">
+                  <label>Country of Origin</label>
+                  <input type="text" name="country" placeholder="e.g. Pakistan">
+                </div>
+                <div class="form-group">
+                  <label>Initial Monthly Listeners (CHECK &ge; 0)</label>
+                  <input type="number" name="monthly_listeners" min="0" value="500000">
+                </div>
+                <div class="form-group checkbox-group">
+                  <label>
+                    <input type="checkbox" name="verified" value="1" checked>
+                    Verified Artist Badge
+                  </label>
+                </div>
+                <div class="form-group full-width">
+                  <label>Biography</label>
+                  <textarea name="bio" rows="3" placeholder="Pioneering rock band..."></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Save Artist to Database</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FORM 5: ADD ALBUM -->
+        <div id="form-album" class="form-container form-pane">
+          <div class="form-card">
+            <h3>💿 Publish New Album</h3>
+            <form id="addAlbumForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Album Title *</label>
+                  <input type="text" name="title" required placeholder="e.g. Azadi">
+                </div>
+                <div class="form-group">
+                  <label>Artist (FK to ARTISTS) *</label>
+                  <select name="artist_id" id="albumArtistSelect" required>
+                    <option value="">Select Artist...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Release Date *</label>
+                  <input type="date" name="release_date" required value="1997-09-01">
+                </div>
+                <div class="form-group">
+                  <label>Album Type (CHECK) *</label>
+                  <select name="album_type" required>
+                    <option value="Album" selected>Album</option>
+                    <option value="Single">Single</option>
+                    <option value="EP">EP</option>
+                    <option value="Compilation">Compilation</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label>Cover Image URL</label>
+                  <input type="url" name="cover_image_url" placeholder="https://images.unsplash.com/...">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Publish Album</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FORM 6: CREATE PLAYLIST -->
+        <div id="form-playlist" class="form-container form-pane">
+          <div class="form-card">
+            <h3>📋 Create New Playlist</h3>
+            <form id="addPlaylistForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Playlist Title *</label>
+                  <input type="text" name="title" required placeholder="e.g. Pakistani Classics">
+                </div>
+                <div class="form-group">
+                  <label>Owner (FK to USERS) *</label>
+                  <select name="user_id" id="playlistUserSelect" required>
+                    <option value="">Select User...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Playlist Type (CHECK)</label>
+                  <select name="playlist_type">
+                    <option value="Custom" selected>Custom</option>
+                    <option value="Algorithmic">Algorithmic</option>
+                  </select>
+                </div>
+                <div class="form-group checkbox-group">
+                  <label>
+                    <input type="checkbox" name="is_public" value="1" checked>
+                    Public Visibility
+                  </label>
+                </div>
+                <div class="form-group full-width">
+                  <label>Description</label>
+                  <textarea name="description" rows="2" placeholder="Curated list of classic tracks..."></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Create Playlist</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- FORM 7: ADD TRACK TO PLAYLIST (M:N) -->
+        <div id="form-playlist-track" class="form-container form-pane">
+          <div class="form-card">
+            <h3>🔗 Add Track to Playlist (M:N Junction)</h3>
+            <p class="form-desc">Maintains strict sequence ordering (<code>position_order</code>) in <code>PLAYLIST_TRACK</code>.</p>
+            <form id="addPlaylistTrackForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Target Playlist *</label>
+                  <select name="playlist_id" id="ptPlaylistSelect" required>
+                    <option value="">Select Playlist...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Track to Add *</label>
+                  <select name="track_id" id="ptTrackSelect" required>
+                    <option value="">Select Track...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Position Sequence Order (Optional, Auto-computed)</label>
+                  <input type="number" name="position_order" min="1" placeholder="Leave empty for next available">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Add Track into Playlist Sequence</button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
